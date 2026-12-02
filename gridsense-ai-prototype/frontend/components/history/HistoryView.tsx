@@ -2,21 +2,27 @@
 
 import React, { useState } from 'react';
 import { Database, Search, Filter, ArrowUpDown, Eye, Clock, Download } from 'lucide-react';
-import { PredictionResult, RiskLevel } from '../../lib/types';
+import { PredictionResult, RiskLevel, SystemHealthData } from '../../lib/types';
 import { ScenarioModal } from './ScenarioModal';
 
 interface HistoryViewProps {
   predictions: PredictionResult[];
+  health?: SystemHealthData | null;
 }
 
-export function HistoryView({ predictions }: HistoryViewProps) {
-  const [searchTerm, setSearchTerm] = useState('');
+export function HistoryView({ predictions, health }: HistoryViewProps) {
+  const [searchTerm, setSearchTerm] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('search') || '';
+    }
+    return '';
+  });
   const [selectedRisk, setSelectedRisk] = useState<string>('ALL');
   const [sortField, setSortField] = useState<'time' | 'risk'>('time');
   const [sortAsc, setSortAsc] = useState(false);
   const [selectedScenario, setSelectedScenario] = useState<PredictionResult | null>(null);
 
-  // Filter predictions
   const filtered = predictions.filter((item) => {
     const matchesSearch =
       item.scenario?.scenario_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -27,7 +33,6 @@ export function HistoryView({ predictions }: HistoryViewProps) {
     return matchesSearch && matchesRisk;
   });
 
-  // Sort predictions
   const sorted = [...filtered].sort((a, b) => {
     if (sortField === 'risk') {
       return sortAsc ? a.risk_score - b.risk_score : b.risk_score - a.risk_score;
@@ -45,31 +50,49 @@ export function HistoryView({ predictions }: HistoryViewProps) {
         return 'bg-amber-500/10 text-amber-300 border-amber-500/30';
       case 'MODERATE':
         return 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30';
+      case 'ML_UNAVAILABLE':
+        return 'bg-slate-700/30 text-slate-400 border-slate-600/40';
       default:
         return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
     }
   };
 
+  const isHealthLoaded = Boolean(health?.services?.storage);
+  const isPostgres = Boolean(health?.services?.storage?.isPostgres);
+
   return (
     <div className="space-y-6">
-      {/* Header */}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Prediction Scenarios & Audit History</h1>
-            <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-mono text-indigo-300 border border-indigo-500/20">
-              POSTGRESQL AUDIT LOG
-            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Prediction History</h1>
+            {isHealthLoaded && (
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs font-mono border ${
+                  isPostgres
+                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                    : 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+                }`}
+              >
+                {isPostgres ? 'POSTGRESQL' : 'IN-MEMORY'}
+              </span>
+            )}
           </div>
           <p className="mt-1 text-sm text-slate-400">
-            Historical record of evaluated operational states, model versions, and risk classifications.
+            Historical record of evaluated operational states.
+            {isHealthLoaded && !isPostgres && (
+              <> Persistence mode: <span className="text-amber-300 font-mono">In-Memory</span> (data is lost on restart).</>
+            )}
+            {isHealthLoaded && isPostgres && (
+              <> Persistence mode: <span className="text-emerald-300 font-mono">PostgreSQL</span>.</>
+            )}
           </p>
         </div>
       </div>
 
-      {/* Filter and Search Controls */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between rounded-2xl border border-slate-800 bg-[#0b1929] p-4">
-        {/* Search */}
+
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
@@ -81,7 +104,6 @@ export function HistoryView({ predictions }: HistoryViewProps) {
           />
         </div>
 
-        {/* Filters and Sorting */}
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
           <div className="flex items-center gap-1 text-xs text-slate-400 mr-1">
             <Filter className="h-3.5 w-3.5" />
@@ -118,7 +140,6 @@ export function HistoryView({ predictions }: HistoryViewProps) {
         </div>
       </div>
 
-      {/* Table Container */}
       <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1929] shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -156,7 +177,9 @@ export function HistoryView({ predictions }: HistoryViewProps) {
                     <td className="px-5 py-4 font-mono text-emerald-400">{s?.frequency_hz ?? 50.0} Hz</td>
                     <td className="px-5 py-4 font-mono text-indigo-300">{s?.voltage_pu ?? 1.0} pu</td>
                     <td className="px-5 py-4 font-mono font-bold text-white">
-                      {(item.risk_score * 100).toFixed(1)}%
+                      {item.risk_score !== null && item.risk_score !== undefined
+                        ? `${(item.risk_score * 100).toFixed(1)}%`
+                        : <span className="text-slate-500 italic text-[11px]">N/A (Offline)</span>}
                     </td>
                     <td className="px-5 py-4">
                       <span className={`inline-block rounded-full px-2.5 py-0.5 font-semibold text-[10px] border ${getRiskBadge(item.risk_level)}`}>
@@ -177,8 +200,12 @@ export function HistoryView({ predictions }: HistoryViewProps) {
               })}
               {sorted.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-5 py-12 text-center text-slate-400">
-                    No prediction scenarios matched the current search and filter criteria.
+                  <td colSpan={9} className="px-5 py-16 text-center text-slate-400 space-y-2">
+                    <Database className="mx-auto h-8 w-8 text-slate-500 mb-2" />
+                    <div className="text-sm font-semibold text-slate-300">No Prediction Scenarios Logged</div>
+                    <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                      No operational scenarios have been evaluated yet in this session, or all records were filtered out. Submit a prediction in the Stability Prediction view to populate history.
+                    </p>
                   </td>
                 </tr>
               )}
@@ -187,7 +214,6 @@ export function HistoryView({ predictions }: HistoryViewProps) {
         </div>
       </div>
 
-      {/* Scenario Detail Inspection Modal */}
       <ScenarioModal prediction={selectedScenario} onClose={() => setSelectedScenario(null)} />
     </div>
   );

@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Centralized Frontend API Client
-// Handles data transport between Next.js UI and the Express backend gateway.
-// =============================================================================
-
 import {
   GridStatusSnapshot,
   GridTimeSeriesPoint,
@@ -45,7 +40,6 @@ async function safeFetch<T>(endpoint: string, options?: RequestInit): Promise<T>
   }
 }
 
-// 1. Grid Telemetry & Status
 export async function getGridStatus(): Promise<GridStatusSnapshot> {
   return safeFetch<GridStatusSnapshot>('/grid/status');
 }
@@ -54,7 +48,6 @@ export async function getGridHistory(): Promise<GridTimeSeriesPoint[]> {
   return safeFetch<GridTimeSeriesPoint[]>('/grid/history');
 }
 
-// 2. Predictions
 export async function submitPrediction(scenario: GridScenario): Promise<{
   scenario: GridScenario;
   prediction: PredictionResult;
@@ -75,7 +68,6 @@ export async function getPredictionById(id: number): Promise<PredictionResult> {
   return safeFetch<PredictionResult>(`/predictions/${id}`);
 }
 
-// 3. Alerts
 export async function getAlerts(status?: string, severity?: string): Promise<AlertItem[]> {
   const params = new URLSearchParams();
   if (status && status !== 'ALL') params.append('status', status);
@@ -91,7 +83,6 @@ export async function updateAlertStatus(id: number, status: 'OPEN' | 'ACKNOWLEDG
   });
 }
 
-// 4. RAG Assistant
 export async function queryAssistant(query: string, sessionId: string = 'web_session'): Promise<{
   answer: string;
   sources: any[];
@@ -111,16 +102,18 @@ export async function getAssistantHistory(sessionId: string = 'web_session'): Pr
   return safeFetch(`/assistant/history?sessionId=${sessionId}`);
 }
 
-// 5. Model Information
 export async function getModelInfo(): Promise<ModelInfoData> {
   return safeFetch<ModelInfoData>('/model/info');
 }
 
-// 6. System Diagnostics
 export async function getSystemHealth(): Promise<SystemHealthData> {
   return safeFetch<SystemHealthData>('/health');
 }
 
 export async function resetDemoSeed(): Promise<{ success: boolean; message: string }> {
   return safeFetch('/system/seed', { method: 'POST' });
+}
+
+export async function getDocumentedScenarios(): Promise<any[]> {
+  return safeFetch<any[]>('/system/scenarios');
 }

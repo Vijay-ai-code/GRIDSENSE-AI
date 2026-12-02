@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Database Repository Selector
-// Handles graceful fallback between PostgreSQL and In-Memory demo storage.
-// =============================================================================
-
 const inMemoryStore = require('./inMemoryStore');
 const PostgresStore = require('./postgresStore');
 

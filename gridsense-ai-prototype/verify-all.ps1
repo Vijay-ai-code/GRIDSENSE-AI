@@ -1,6 +1,3 @@
-# GridSense AI - Verification Suite
-# Compatible with PowerShell 5.1+
-
 $ErrorActionPreference = "SilentlyContinue"
 $pass = 0
 $fail = 0
@@ -61,7 +58,6 @@ Write-Host "================================================" -ForegroundColor C
 Write-Host "  GridSense AI - Full Verification Suite" -ForegroundColor Cyan
 Write-Host "================================================" -ForegroundColor Cyan
 
-# ---- GROUP 1: Health & Topology ----
 Write-Host ""
 Write-Host "[1/6] Health & Topology" -ForegroundColor Yellow
 Print-Result (Test-Get "Backend /api/health"    "http://localhost:4000/api/health")
@@ -69,40 +65,34 @@ Print-Result (Test-Get "ML service /health"     "http://localhost:8000/health")
 Print-Result (Test-Get "RAG service /health"    "http://localhost:8001/health")
 Print-Result (Test-Get "Frontend /"             "http://localhost:3000")
 
-# ---- GROUP 2: Grid Telemetry ----
 Write-Host ""
 Write-Host "[2/6] Grid Telemetry" -ForegroundColor Yellow
 Print-Result (Test-Get "GET /api/grid/status"   "http://localhost:4000/api/grid/status")
 Print-Result (Test-Get "GET /api/grid/history"  "http://localhost:4000/api/grid/history")
 
-# ---- GROUP 3: ML Prediction ----
 Write-Host ""
 Write-Host "[3/6] ML Prediction" -ForegroundColor Yellow
 $predBody = '{"solar_mw":310,"wind_mw":180,"load_mw":850,"voltage_pu":0.96,"frequency_hz":49.85,"reactive_power_mvar":120,"renewable_ramp_pct":8,"load_variation_pct":5,"scenario_name":"Verification Test"}'
 Print-Result (Test-Post "POST /api/predictions (valid)" "http://localhost:4000/api/predictions" $predBody 201)
 Print-Result (Test-Get  "GET  /api/predictions"         "http://localhost:4000/api/predictions")
 
-# ---- GROUP 4: Input Validation ----
 Write-Host ""
 Write-Host "[4/6] Input Validation (expect HTTP 400)" -ForegroundColor Yellow
 $badBody = '{"renewablePenetration":200,"frequency":95}'
 Print-Result (Test-Post "POST /api/predictions (bad physics)" "http://localhost:4000/api/predictions" $badBody 400)
 
-# ---- GROUP 5: RAG Assistant ----
 Write-Host ""
 Write-Host "[5/6] RAG Assistant" -ForegroundColor Yellow
 $ragBody = '{"query":"What is the swing equation and why does inertia matter?","sessionId":"verify-001"}'
 Print-Result (Test-Post "POST /api/assistant/query"    "http://localhost:4000/api/assistant/query" $ragBody)
 Print-Result (Test-Get  "GET  /api/assistant/documents" "http://localhost:4000/api/assistant/documents")
 
-# ---- GROUP 6: Alerts ----
 Write-Host ""
 Write-Host "[6/6] Alerts" -ForegroundColor Yellow
 Print-Result (Test-Get "GET /api/alerts"  "http://localhost:4000/api/alerts")
 $ackBody = '{"status":"ACKNOWLEDGED"}'
 Print-Result (Test-Patch "PATCH /api/alerts/1 (acknowledge)" "http://localhost:4000/api/alerts/1" $ackBody)
 
-# ---- SUMMARY ----
 $total = $pass + $fail
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan

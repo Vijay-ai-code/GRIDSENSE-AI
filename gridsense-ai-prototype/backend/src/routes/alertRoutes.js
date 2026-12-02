@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Alerts Management Routes
-// Handles alert querying, filtering, and operator acknowledgment.
-// =============================================================================
-
 const express = require('express');
 const { z } = require('zod');
 const { getDb } = require('../db');
@@ -14,7 +9,6 @@ const updateAlertSchema = z.object({
   status: z.enum(['OPEN', 'ACKNOWLEDGED', 'RESOLVED'])
 });
 
-// GET /api/alerts - List all alerts with optional filtering
 router.get('/', async (req, res, next) => {
   try {
     const db = getDb();
@@ -36,7 +30,6 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// PATCH /api/alerts/:id - Acknowledge or resolve an alert
 router.patch('/:id', validateBody(updateAlertSchema), async (req, res, next) => {
   try {
     const db = getDb();

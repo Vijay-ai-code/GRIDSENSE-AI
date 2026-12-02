@@ -1,0 +1,60 @@
+﻿{
+    "success":  true,
+    "data":  {
+                 "scenario":  {
+                                  "id":  12,
+                                  "scenario_name":  "Persistence Probe Scenario 20261021-192220",
+                                  "solar_mw":  420,
+                                  "wind_mw":  280,
+                                  "load_mw":  1000,
+                                  "voltage_pu":  0.992,
+                                  "frequency_hz":  49.97,
+                                  "reactive_power_mvar":  120,
+                                  "renewable_ramp_pct":  4,
+                                  "load_variation_pct":  1.5,
+                                  "notes":  "",
+                                  "created_at":  "2026-10-21T13:52:20.780Z"
+                              },
+                 "prediction":  {
+                                    "id":  12,
+                                    "scenario_id":  12,
+                                    "risk_score":  0.393,
+                                    "risk_level":  "MODERATE",
+                                    "confidence":  0.853,
+                                    "ensemble_agreement":  0.853,
+                                    "agreement_note":  "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+                                    "is_out_of_distribution":  false,
+                                    "out_of_distribution_warnings":  [
+
+                                                                     ],
+                                    "contributing_factors":  {
+                                                                 "frequency_deviation":  0.03,
+                                                                 "voltage_deviation":  0.008,
+                                                                 "renewable_penetration":  0.7,
+                                                                 "ramp_stress":  0.16,
+                                                                 "net_demand_mw":  300
+                                                             },
+                                    "mitigation_notes":  "Conditions are within operational margins but approaching alert thresholds. Maintain heightened telemetry monitoring.",
+                                    "model_version":  "v0.1.0-scikit-learn-rf",
+                                    "model_status":  "python_ml_active",
+                                    "created_at":  "2026-10-21T13:52:20.793Z",
+                                    "scenario":  {
+                                                     "id":  12,
+                                                     "scenario_name":  "Persistence Probe Scenario 20261021-192220",
+                                                     "solar_mw":  420,
+                                                     "wind_mw":  280,
+                                                     "load_mw":  1000,
+                                                     "voltage_pu":  0.992,
+                                                     "frequency_hz":  49.97,
+                                                     "reactive_power_mvar":  120,
+                                                     "renewable_ramp_pct":  4,
+                                                     "load_variation_pct":  1.5,
+                                                     "notes":  "",
+                                                     "created_at":  "2026-10-21T13:52:20.780Z"
+                                                 }
+                                },
+                 "alerts":  [
+
+                            ]
+             }
+}

@@ -1,21 +1,8 @@
-# =============================================================================
-# GridSense AI - ML Feature Preprocessing Pipeline
-# Transforms raw grid telemetry into physically meaningful stability indicators.
-# =============================================================================
-
 import numpy as np
 import pandas as pd
 from typing import Dict, Any, Tuple
 
 class GridFeaturePreprocessor:
-    """
-    Extracts physical proxy features from raw electrical measurements:
-    - Inverter-based renewable penetration ratio
-    - Net demand (residual generation required from synchronous units)
-    - Effective system rotational inertia index
-    - Frequency & voltage excursions from statutory nominals
-    - Dynamic ramping stress
-    """
 
     def __init__(self, base_inertia_constant: float = 5.0):
         self.H_base = base_inertia_constant
@@ -33,17 +20,13 @@ class GridFeaturePreprocessor:
         total_renewable = solar + wind
         penetration = total_renewable / load if load > 0 else 0.0
         net_demand = load - total_renewable
-        
-        # Nominal frequency detection (50 Hz or 60 Hz)
+
         nominal_freq = 60.0 if frequency > 55.0 else 50.0
         freq_dev = abs(frequency - nominal_freq)
         volt_dev = abs(voltage - 1.00)
 
-        # Kinetic rotational inertia proxy: non-synchronous generation displaces mechanical inertia
-        # When penetration exceeds 50%, the Rate of Change of Frequency (ROCOF) risk accelerates
         estimated_inertia = max(1.0, self.H_base * (1.0 - 0.72 * min(1.2, penetration)))
-        
-        # Ramp stress relative to typical 15-min spinning reserve ramping limits
+
         ramp_stress = ramp / 25.0
 
         engineered = {
@@ -61,13 +44,12 @@ class GridFeaturePreprocessor:
             "load_variation_pct": load_var
         }
 
-        # Vectorized features for scikit-learn model
         feature_vector = np.array([
             freq_dev,
             volt_dev,
             penetration,
             ramp_stress,
-            max(0.0, -net_demand) / 1000.0, # Overgeneration magnitude
+            max(0.0, -net_demand) / 1000.0,
             reactive / 1000.0,
             load_var / 10.0
         ]).reshape(1, -1)

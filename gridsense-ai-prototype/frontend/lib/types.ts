@@ -1,9 +1,4 @@
-// =============================================================================
-// GridSense AI - Frontend TypeScript Definitions
-// Common data structures across UI dashboards, charts, and API responses.
-// =============================================================================
-
-export type RiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
+export type RiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' | 'ML_UNAVAILABLE';
 export type AlertSeverity = 'INFO' | 'WARNING' | 'CRITICAL';
 export type AlertStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
 
@@ -34,9 +29,13 @@ export interface ContributingFactors {
 export interface PredictionResult {
   id: number;
   scenario_id: number;
-  risk_score: number;
+  risk_score: number | null;
   risk_level: RiskLevel;
-  confidence: number;
+  confidence?: number | null;
+  ensemble_agreement?: number | null;
+  agreement_note?: string;
+  is_out_of_distribution?: boolean;
+  out_of_distribution_warnings?: string[];
   contributing_factors?: ContributingFactors;
   mitigation_notes?: string;
   model_version: string;

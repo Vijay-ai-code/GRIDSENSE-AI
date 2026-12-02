@@ -1,8 +1,3 @@
-# =============================================================================
-# GridSense AI - Python RAG Assistant Service (FastAPI)
-# Exposes context retrieval and explanation generation endpoints.
-# =============================================================================
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field

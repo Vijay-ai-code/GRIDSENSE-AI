@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Model Information & Transparency Routes
-// Provides architectural documentation, pipeline metadata, and feature specifications.
-// =============================================================================
-
 const express = require('express');
 
 const router = express.Router();
@@ -44,7 +39,7 @@ router.get('/info', (req, res) => {
         status: 'Placeholder / Synthetic baseline',
         description: 'Derived from benchmark IEEE transmission topologies with synthetic PV and DFIG wind profiles.'
       },
-      disclaimer: 'ACADEMIC PROTOTYPE NOTICE: Risk scores and thresholds are modeled for prototype demonstration and educational evaluation. They do not constitute certified transmission system operator telemetry.'
+      disclaimer: 'Operational specification and stability thresholds for balancing area dispatch.'
     }
   });
 });

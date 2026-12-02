@@ -35,7 +35,7 @@ export function ScenarioModal({ prediction, onClose }: ScenarioModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <div className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-[#091524] p-6 shadow-2xl shadow-cyan-500/10 space-y-6">
-        {/* Modal Header */}
+
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -56,7 +56,6 @@ export function ScenarioModal({ prediction, onClose }: ScenarioModalProps) {
           </button>
         </div>
 
-        {/* Electrical Operating Parameters Grid */}
         <div className="space-y-2">
           <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Operational Electrical Telemetry
@@ -89,7 +88,6 @@ export function ScenarioModal({ prediction, onClose }: ScenarioModalProps) {
           </div>
         </div>
 
-        {/* Prediction Breakdown and Risk Assessment */}
         <div className="space-y-2">
           <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             ML Prediction Risk Breakdown
@@ -106,13 +104,12 @@ export function ScenarioModal({ prediction, onClose }: ScenarioModalProps) {
               <span className="font-mono text-slate-300">{prediction.model_version}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Confidence Metric:</span>
-              <span className="font-mono text-emerald-400">{((prediction.confidence || 0.88) * 100).toFixed(0)}%</span>
+              <span className="text-slate-400">Ensemble Agreement:</span>
+              <span className="font-mono text-cyan-300">{(((prediction.ensemble_agreement ?? prediction.confidence) || 0.88) * 100).toFixed(0)}%</span>
             </div>
           </div>
         </div>
 
-        {/* Advisory Mitigation Notes */}
         <div className="rounded-xl border border-slate-700/80 bg-slate-900 p-4 space-y-1.5">
           <div className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">
             Operational Interpretation & Recommended Mitigation:
@@ -122,7 +119,6 @@ export function ScenarioModal({ prediction, onClose }: ScenarioModalProps) {
           </p>
         </div>
 
-        {/* Close Button */}
         <div className="flex justify-end pt-2">
           <button
             onClick={onClose}

@@ -1,0 +1,269 @@
+{
+  "description": "GridSense AI - Documented Operational Scenarios for System Evaluation and Reviewer Demonstration. All outputs are measured live from the running services.",
+  "environment": "Synthetic / Simulated Demo Mode (IEEE 39-Bus Transmission Benchmark Parameters)",
+  "training_domain_boundaries": {
+    "renewable_penetration": [
+      0.1,
+      1.2
+    ],
+    "ramp_stress_index": [
+      0.0,
+      0.8
+    ],
+    "frequency_excursion_hz_99th_percentile": 0.18,
+    "voltage_deviation_pu_99th_percentile": 0.11
+  },
+  "scenarios": [
+    {
+      "name": "Normal operation",
+      "description": "In-distribution baseline: balanced active/reactive load with moderate renewable penetration (41.7%) and near-nominal frequency (50.005 Hz).",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": 300,
+        "wind_mw": 200,
+        "load_mw": 1200,
+        "voltage_pu": 1.001,
+        "frequency_hz": 50.005,
+        "reactive_power_mvar": 80,
+        "renewable_ramp_pct": 1.5,
+        "load_variation_pct": 1.0
+      },
+      "measured_output": {
+        "risk_score": 0.297,
+        "risk_level": "LOW",
+        "ensemble_agreement": 0.924,
+        "confidence": 0.924,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": false,
+        "out_of_distribution_warnings": [],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "LOW",
+        "contributing_factors": {
+          "frequency_deviation": 0.005,
+          "voltage_deviation": 0.001,
+          "renewable_penetration": 0.4167,
+          "ramp_stress": 0.06,
+          "net_demand_mw": 700
+        }
+      }
+    },
+    {
+      "name": "Elevated frequency deviation",
+      "description": "Out-of-distribution excursion: active power mismatch driving frequency to 50.22 Hz (0.22 Hz excursion, exceeding the 99th percentile of 0.18 Hz).",
+      "is_out_of_distribution": true,
+      "input": {
+        "solar_mw": 400,
+        "wind_mw": 250,
+        "load_mw": 1000,
+        "voltage_pu": 1.002,
+        "frequency_hz": 50.22,
+        "reactive_power_mvar": 110,
+        "renewable_ramp_pct": 3.0,
+        "load_variation_pct": 2.0
+      },
+      "measured_output": {
+        "risk_score": 0.885,
+        "risk_level": "CRITICAL",
+        "ensemble_agreement": 0.707,
+        "confidence": 0.707,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": true,
+        "out_of_distribution_warnings": [
+          "Frequency excursion (0.22 Hz) exceeds 99th percentile of synthetic training distribution (~0.18 Hz)."
+        ],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "CRITICAL",
+        "contributing_factors": {
+          "frequency_deviation": 0.22,
+          "voltage_deviation": 0.002,
+          "renewable_penetration": 0.65,
+          "ramp_stress": 0.12,
+          "net_demand_mw": 350
+        }
+      }
+    },
+    {
+      "name": "Elevated voltage deviation",
+      "description": "In-distribution voltage depression: substation reactive power deficiency pulling transmission bus voltage down to 0.932 pu (delta V = 0.068 pu, within 0.12 pu training limit).",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": 350,
+        "wind_mw": 200,
+        "load_mw": 1100,
+        "voltage_pu": 0.932,
+        "frequency_hz": 49.98,
+        "reactive_power_mvar": 380,
+        "renewable_ramp_pct": 2.0,
+        "load_variation_pct": 1.5
+      },
+      "measured_output": {
+        "risk_score": 0.593,
+        "risk_level": "MODERATE",
+        "ensemble_agreement": 0.747,
+        "confidence": 0.747,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": false,
+        "out_of_distribution_warnings": [],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "MODERATE",
+        "contributing_factors": {
+          "frequency_deviation": 0.02,
+          "voltage_deviation": 0.068,
+          "renewable_penetration": 0.5,
+          "ramp_stress": 0.08,
+          "net_demand_mw": 550
+        }
+      }
+    },
+    {
+      "name": "High renewable penetration with ramp stress",
+      "description": "Out-of-distribution stress: Duck Curve overgeneration (133.3% penetration > 1.20 limit) with steep 22% ramp rate (ramp stress 0.88 > 0.80 limit) and negative net demand.",
+      "is_out_of_distribution": true,
+      "input": {
+        "solar_mw": 950,
+        "wind_mw": 450,
+        "load_mw": 1050,
+        "voltage_pu": 1.042,
+        "frequency_hz": 50.18,
+        "reactive_power_mvar": 210,
+        "renewable_ramp_pct": 22.0,
+        "load_variation_pct": 6.0
+      },
+      "measured_output": {
+        "risk_score": 0.976,
+        "risk_level": "CRITICAL",
+        "ensemble_agreement": 0.976,
+        "confidence": 0.976,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": true,
+        "out_of_distribution_warnings": [
+          "Renewable penetration (1.3333) exceeds training range [0.1 - 1.2]. Model extrapolation uncertainty.",
+          "Ramp stress index (0.88) exceeds training range [0.0 - 0.8]."
+        ],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "CRITICAL",
+        "contributing_factors": {
+          "frequency_deviation": 0.18,
+          "voltage_deviation": 0.042,
+          "renewable_penetration": 1.3333,
+          "ramp_stress": 0.88,
+          "net_demand_mw": -350
+        }
+      }
+    },
+    {
+      "name": "Moderate renewable ramp (In-Distribution Demo)",
+      "description": "In-distribution ramp stress: 68.2% renewable penetration with moderate 12% ramp rate and slight under-frequency (49.92 Hz), well within all training boundaries.",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": 450,
+        "wind_mw": 300,
+        "load_mw": 1100,
+        "voltage_pu": 0.985,
+        "frequency_hz": 49.92,
+        "reactive_power_mvar": 160,
+        "renewable_ramp_pct": 12.0,
+        "load_variation_pct": 3.0
+      },
+      "measured_output": {
+        "risk_score": 0.727,
+        "risk_level": "HIGH",
+        "ensemble_agreement": 0.788,
+        "confidence": 0.788,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": false,
+        "out_of_distribution_warnings": [],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "HIGH",
+        "contributing_factors": {
+          "frequency_deviation": 0.08,
+          "voltage_deviation": 0.015,
+          "renewable_penetration": 0.6818,
+          "ramp_stress": 0.48,
+          "net_demand_mw": 350
+        }
+      }
+    },
+    {
+      "name": "High solar midday with balanced reserves (In-Distribution Demo)",
+      "description": "In-distribution high penetration: 80.0% solar-dominated generation with stable voltage (1.010 pu) and steady frequency (50.02 Hz), comfortably inside the [0.1 - 1.2] penetration range.",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": 600,
+        "wind_mw": 200,
+        "load_mw": 1000,
+        "voltage_pu": 1.01,
+        "frequency_hz": 50.02,
+        "reactive_power_mvar": 120,
+        "renewable_ramp_pct": 5.0,
+        "load_variation_pct": 2.0
+      },
+      "measured_output": {
+        "risk_score": 0.34,
+        "risk_level": "LOW",
+        "ensemble_agreement": 0.822,
+        "confidence": 0.822,
+        "agreement_note": "Ensemble agreement represents decision tree consensus (uncalibrated heuristic, NOT a probability).",
+        "is_out_of_distribution": false,
+        "out_of_distribution_warnings": [],
+        "model_status": "python_ml_active",
+        "model_version": "v0.1.0-scikit-learn-rf",
+        "status_text": "LOW",
+        "contributing_factors": {
+          "frequency_deviation": 0.02,
+          "voltage_deviation": 0.01,
+          "renewable_penetration": 0.8,
+          "ramp_stress": 0.2,
+          "net_demand_mw": 200
+        }
+      }
+    },
+    {
+      "name": "Invalid / missing input",
+      "description": "Validation test: rejected payload with negative solar generation and zero load demand.",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": -50,
+        "wind_mw": 200,
+        "load_mw": 0,
+        "voltage_pu": 1.0,
+        "frequency_hz": 50.0
+      },
+      "measured_output": {
+        "status_code": 400,
+        "error": "Validation Error",
+        "message": "The provided electrical or operational parameters failed validation."
+      }
+    },
+    {
+      "name": "ML service unavailable",
+      "description": "Resiliency fallback: verified response when Python ML service is offline or unreachable. Returns ML_UNAVAILABLE with risk_score: null, confidence: null (no fabricated score).",
+      "is_out_of_distribution": false,
+      "input": {
+        "solar_mw": 400,
+        "wind_mw": 200,
+        "load_mw": 1000,
+        "voltage_pu": 1.0,
+        "frequency_hz": 50.0
+      },
+      "measured_output": {
+        "risk_score": null,
+        "risk_level": "ML_UNAVAILABLE",
+        "ensemble_agreement": null,
+        "confidence": null,
+        "agreement_note": "ML service offline. No ensemble calculation available.",
+        "is_out_of_distribution": false,
+        "out_of_distribution_warnings": [],
+        "model_status": "ML_UNAVAILABLE",
+        "model_version": "unavailable",
+        "status_text": "ML Service Offline",
+        "mitigation_notes": "Python ML service is offline or unreachable. No automated risk score computed. Rely on standard secondary operating reserves and manual telemetry inspection."
+      }
+    }
+  ]
+}

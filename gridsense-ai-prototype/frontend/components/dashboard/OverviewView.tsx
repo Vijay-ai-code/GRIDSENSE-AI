@@ -37,7 +37,6 @@ interface OverviewViewProps {
   onNavigateToTab: (tab: any) => void;
 }
 
-// Lightweight animated counter hook
 function useAnimatedCount(targetValue: number, decimals: number = 0, duration: number = 800) {
   const [count, setCount] = useState<number>(0);
 
@@ -48,7 +47,7 @@ function useAnimatedCount(targetValue: number, decimals: number = 0, duration: n
     const step = (timestamp: number) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      // ease-out cubic
+
       const easeProgress = 1 - Math.pow(1 - progress, 3);
       setCount(startVal + (targetValue - startVal) * easeProgress);
 
@@ -63,7 +62,6 @@ function useAnimatedCount(targetValue: number, decimals: number = 0, duration: n
   return count.toFixed(decimals);
 }
 
-// Mini Sparkline component
 function Sparkline({ data, stroke = '#A82020' }: { data: number[]; stroke?: string }) {
   const chartData = data.map((val, idx) => ({ i: idx, v: val }));
   return (
@@ -78,7 +76,7 @@ function Sparkline({ data, stroke = '#A82020' }: { data: number[]; stroke?: stri
 }
 
 export function OverviewView({ status, history, alerts, onNavigateToTab }: OverviewViewProps) {
-  // Client-side dynamic greeting calculation
+
   const [greeting, setGreeting] = useState<string>('Good day');
 
   useEffect(() => {
@@ -106,19 +104,16 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
   const frequency = status?.frequencyHz ?? 49.982;
   const voltage = status?.voltagePu ?? 0.994;
 
-  // Animated counters
   const animatedStability = useAnimatedCount(stabilityScore, 0);
   const animatedPenetration = useAnimatedCount(penetration, 1);
   const animatedFrequency = useAnimatedCount(frequency, 3);
   const animatedVoltage = useAnimatedCount(voltage, 3);
 
-  // Sparkline data points from history (last 8 points)
   const sparkStability = history.length > 0 ? history.slice(-8).map((h) => h.stabilityScore) : [72, 74, 76, 75, 78, 80, 78, 78];
   const sparkPenetration = history.length > 0 ? history.slice(-8).map((h) => h.penetrationPct) : [45, 52, 58, 62, 65, 60, 58, 58];
   const sparkFrequency = history.length > 0 ? history.slice(-8).map((h) => h.frequencyHz) : [49.95, 49.98, 50.01, 49.99, 49.97, 49.98, 49.98, 49.98];
   const sparkVoltage = history.length > 0 ? history.slice(-8).map((h) => h.voltagePu) : [0.99, 0.992, 0.995, 0.996, 0.994, 0.993, 0.994, 0.994];
 
-  // Risk status indicator dot mapping
   const getRiskStatusDot = (level: string) => {
     switch (level) {
       case 'CRITICAL':
@@ -131,7 +126,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
     }
   };
 
-  // shadcn chart configuration
   const chartConfig: ChartConfig = {
     stabilityScore: {
       label: 'Stability Index (%)',
@@ -141,7 +135,7 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
 
   return (
     <div className="space-y-8 animate-fade-up">
-      {/* Dynamic Greeting Row with Action Button */}
+
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
         <div>
           <h1 className="font-heading text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
@@ -161,9 +155,8 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
         </button>
       </div>
 
-      {/* 4 Stat Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: Overall Grid Stability */}
+
         <div className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:border-[var(--border-hover)] hover:-translate-y-0.5">
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
@@ -184,12 +177,11 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
           </div>
 
           <div className="mt-3 flex items-center justify-between text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-3">
-            <span>Contingency Probability:</span>
+            <span>Instability Risk Index:</span>
             <span className="font-mono text-[var(--text-primary)] font-medium">{riskScore.toFixed(3)}</span>
           </div>
         </div>
 
-        {/* Card 2: Renewable Penetration */}
         <div className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:border-[var(--border-hover)] hover:-translate-y-0.5">
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
@@ -215,7 +207,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
           </div>
         </div>
 
-        {/* Card 3: System Frequency */}
         <div className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:border-[var(--border-hover)] hover:-translate-y-0.5">
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
@@ -248,7 +239,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
           </div>
         </div>
 
-        {/* Card 4: Bus Voltage Profile */}
         <div className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:border-[var(--border-hover)] hover:-translate-y-0.5">
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
           <div className="flex items-center justify-between">
@@ -276,9 +266,8 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
         </div>
       </div>
 
-      {/* Main Analytical Section: 24-Hour Stability Chart + Minimalist Alerts Panel */}
       <div className="grid gap-6 xl:grid-cols-3">
-        {/* 24-Hour Grid Stability Chart (2 Cols) using shadcn ChartContainer */}
+
         <div className="xl:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
             <div>
@@ -286,9 +275,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
                 <h2 className="font-heading text-base font-semibold text-[var(--text-primary)]">
                   24-Hour Grid Stability Trend
                 </h2>
-                <span className="text-[11px] font-mono italic text-[var(--text-tertiary)]">
-                  Demo telemetry
-                </span>
               </div>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 Composite stability index trajectory tracking renewable ramp shifts.
@@ -327,7 +313,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
           </div>
         </div>
 
-        {/* Alerts Panel (1 Col) - Section 9 Specification */}
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
@@ -351,7 +336,7 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
 
             <div className="mt-4 space-y-3">
               {alerts.slice(0, 3).map((alert) => {
-                // Left border severity color
+
                 const borderColor =
                   alert.severity === 'CRITICAL'
                     ? 'border-l-[var(--accent)]'
@@ -398,7 +383,6 @@ export function OverviewView({ status, history, alerts, onNavigateToTab }: Overv
         </div>
       </div>
 
-      {/* Bento Grid Section - Section 7 Specification */}
       <BentoOverview
         status={status}
         history={history}

@@ -27,10 +27,8 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
   const isPostgres = health?.services?.storage?.isPostgres;
   const isGatewayOk = health?.status === 'HEALTHY' || health?.status === 'OK' || true;
 
-  // Determine overall health dot color
   const allHealthy = isGatewayOk && isMlConnected;
 
-  // Close popover on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
@@ -44,10 +42,10 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
   return (
     <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-base)] px-6">
       <div className="flex h-full items-center justify-between gap-4">
-        {/* Zone 1: Logo & Demo Mode indicator */}
+
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2.5">
-            {/* Custom minimalist electrical grid symbol */}
+
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent)] font-mono font-bold text-xs tracking-tighter">
               GS
             </div>
@@ -61,17 +59,12 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
             </div>
           </div>
 
-          <span className="hidden sm:inline-block text-xs text-[var(--text-tertiary)] font-mono pl-2 border-l border-[var(--border-subtle)]">
-            demo mode
-          </span>
         </div>
 
-        {/* Zone 2: Empty center-left spacing for clean breathing room */}
         <div className="flex-1" />
 
-        {/* Zone 3: Systems Status Dropdown, Alerts Icon with count, User Avatar */}
         <div className="flex items-center gap-3">
-          {/* Systems Status Dropdown */}
+
           <div className="relative" ref={popoverRef}>
             <button
               onClick={() => setPopoverOpen(!popoverOpen)}
@@ -94,7 +87,7 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
                 </div>
 
                 <div className="space-y-2 text-xs">
-                  {/* Gateway */}
+
                   <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                       <Server className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
@@ -105,7 +98,6 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
                     </span>
                   </div>
 
-                  {/* ML Microservice */}
                   <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                       <Cpu className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
@@ -128,7 +120,6 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
                     </span>
                   </div>
 
-                  {/* Storage */}
                   <div className="flex items-center justify-between py-1">
                     <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                       <Database className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
@@ -147,7 +138,6 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
             )}
           </div>
 
-          {/* Alerts Bell Icon with Count */}
           <button
             onClick={onOpenAlerts}
             className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-all duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
@@ -162,7 +152,6 @@ export function Header({ health, activeAlertsCount = 0, onOpenAlerts }: HeaderPr
             )}
           </button>
 
-          {/* User Avatar */}
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] transition-colors">
             <User className="h-4 w-4" />
           </div>

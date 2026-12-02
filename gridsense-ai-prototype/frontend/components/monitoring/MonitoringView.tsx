@@ -34,7 +34,7 @@ interface MonitoringViewProps {
 export function MonitoringView({ history, status }: MonitoringViewProps) {
   return (
     <div className="space-y-6">
-      {/* View Title */}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
@@ -49,7 +49,6 @@ export function MonitoringView({ history, status }: MonitoringViewProps) {
         </div>
       </div>
 
-      {/* Real-time Telemetry Snapshot Tiles */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-5">
           <div className="flex items-center justify-between text-xs text-slate-400 uppercase tracking-wider">
@@ -108,7 +107,6 @@ export function MonitoringView({ history, status }: MonitoringViewProps) {
         </div>
       </div>
 
-      {/* Channel 1: Frequency Deviation & Rate of Change (ROCOF) */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -156,9 +154,8 @@ export function MonitoringView({ history, status }: MonitoringViewProps) {
         </div>
       </div>
 
-      {/* Channel 2 & 3: Voltage Profile and Renewable Penetration in 2 Cols */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Voltage Profile */}
+
         <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
           <div>
             <h2 className="text-base font-semibold text-white">Transmission Bus Voltage Profile (pu)</h2>
@@ -198,7 +195,6 @@ export function MonitoringView({ history, status }: MonitoringViewProps) {
           </div>
         </div>
 
-        {/* Renewable Penetration Timeline */}
         <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
           <div>
             <h2 className="text-base font-semibold text-white">Renewable Penetration Percentage (%)</h2>

@@ -1,0 +1,9 @@
+﻿{
+    "count_after":  4,
+    "scenario_id_tested":  12,
+    "timestamp":  "2026-10-21T19:23:07.3029937+05:30",
+    "preserved_across_restart":  false,
+    "conclusion":  "In-memory repository mode confirmed: volatile storage resets on server restart as designed without PostgreSQL. UI visibly alerts operator of \u0027IN-MEMORY (LOST ON RESTART)\u0027.",
+    "count_before":  12,
+    "mode":  "in_memory"
+}

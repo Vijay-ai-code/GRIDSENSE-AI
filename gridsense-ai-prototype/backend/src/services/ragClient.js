@@ -1,15 +1,9 @@
-// =============================================================================
-// GridSense AI - RAG Knowledge Client Service
-// Implements the RAG architecture with grounded power-system document retrieval.
-// =============================================================================
-
 const fs = require('fs');
 const path = require('path');
 
 const RAG_SERVICE_URL = process.env.RAG_SERVICE_URL || 'http://127.0.0.1:8001';
 const DOCS_DIR = path.resolve(__dirname, '../../../rag-service/documents');
 
-// In-memory cache of chunked power systems knowledge documents
 let documentChunks = [];
 
 function loadDocumentCorpus() {
@@ -25,8 +19,7 @@ function loadDocumentCorpus() {
     files.forEach(filename => {
       const filepath = path.join(DOCS_DIR, filename);
       const content = fs.readFileSync(filepath, 'utf8');
-      
-      // Parse markdown sections based on headers
+
       const sections = content.split(/\n(?=##\s)/g);
       const docTitleMatch = content.match(/^#\s+(.+)$/m);
       const docTitle = docTitleMatch ? docTitleMatch[1].trim() : filename;
@@ -62,9 +55,6 @@ function extractKeywords(str) {
     .filter(w => w.length > 3);
 }
 
-/**
- * Calculates keyword relevance match score between query and document chunk.
- */
 function retrieveContext(query, topK = 3) {
   if (documentChunks.length === 0) {
     loadDocumentCorpus();
@@ -91,9 +81,6 @@ function retrieveContext(query, topK = 3) {
     .slice(0, topK);
 }
 
-/**
- * Synthesizes grounded explanation using the retrieved context.
- */
 function synthesizeResponse(query, contextChunks) {
   if (contextChunks.length === 0) {
     return {
@@ -129,7 +116,7 @@ function synthesizeResponse(query, contextChunks) {
 }
 
 async function queryAssistant(userQuery) {
-  // 1. Try external Python LangChain / RAG service if active
+
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);
@@ -152,10 +139,9 @@ async function queryAssistant(userQuery) {
       };
     }
   } catch (err) {
-    // Fall back to local grounded knowledge retriever
+
   }
 
-  // 2. Grounded local document retrieval
   const chunks = retrieveContext(userQuery, 3);
   const result = synthesizeResponse(userQuery, chunks);
 
@@ -168,7 +154,7 @@ async function queryAssistant(userQuery) {
 
 function getAvailableDocuments() {
   if (documentChunks.length === 0) loadDocumentCorpus();
-  
+
   const uniqueDocs = {};
   documentChunks.forEach(c => {
     if (!uniqueDocs[c.filename]) {
@@ -186,7 +172,6 @@ function getAvailableDocuments() {
   return Object.values(uniqueDocs);
 }
 
-// Initial index on load
 loadDocumentCorpus();
 
 module.exports = {

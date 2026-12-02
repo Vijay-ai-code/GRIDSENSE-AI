@@ -46,7 +46,7 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
 
   return (
     <div className="space-y-6">
-      {/* Title */}
+
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight text-white">System Diagnostics & Platform Controls</h1>
@@ -59,7 +59,6 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
         </p>
       </div>
 
-      {/* Services Health Matrix */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
@@ -75,7 +74,7 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-          {/* Express Gateway */}
+
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-400 font-medium">Node.js Express API</span>
@@ -88,7 +87,6 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
             <p className="text-[11px] text-slate-400">Helmet.js security perimeter active.</p>
           </div>
 
-          {/* Python ML Service */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-400 font-medium">Python ML Service</span>
@@ -105,7 +103,6 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
             </p>
           </div>
 
-          {/* Persistence Layer */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-400 font-medium">Persistence Layer</span>
@@ -122,7 +119,6 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
             </p>
           </div>
 
-          {/* RAG Service */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-400 font-medium">RAG Assistant Engine</span>
@@ -137,14 +133,13 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
         </div>
       </div>
 
-      {/* Demo Controls Panel */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
         <h2 className="text-base font-semibold text-white flex items-center gap-2">
-          <RotateCcw className="h-4 w-4 text-amber-400" />
-          <span>Prototype State & Seed Data Controls</span>
+          <RotateCcw className="h-4 w-4 text-cyan-400" />
+          <span>System State & Baseline Seed Controls</span>
         </h2>
         <p className="text-xs text-slate-400">
-          Reset the in-memory scenario database, clear transient prediction records, and re-populate the standard baseline scenarios for demonstration to faculty or reviewers.
+          Reset the in-memory scenario database, clear transient prediction records, and re-populate the standard baseline operating scenarios.
         </p>
 
         {message && (
@@ -157,15 +152,14 @@ export function SettingsView({ health, onRefreshHealth, onDataReset }: SettingsV
           <button
             onClick={handleReset}
             disabled={resetting}
-            className="flex items-center gap-2 rounded-xl bg-amber-500/20 border border-amber-500/30 px-5 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-cyan-500/20 border border-cyan-500/30 px-5 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/30 transition disabled:opacity-50"
           >
             <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} />
-            <span>Reset Demo Scenarios & Predictions to Default Baseline</span>
+            <span>Reset Scenarios & Predictions to Default Baseline</span>
           </button>
         </div>
       </div>
 
-      {/* Architecture Learning Notes for Faculty Review */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-3">
         <h2 className="text-base font-semibold text-white">Project Faculty & Reviewer Quick Reference</h2>
         <div className="text-xs text-slate-300 leading-relaxed space-y-2">

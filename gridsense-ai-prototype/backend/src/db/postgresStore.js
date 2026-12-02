@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - PostgreSQL Storage Implementation
-// Implements the repository interface against a live PostgreSQL instance.
-// =============================================================================
-
 const { Pool } = require('pg');
 
 class PostgresStore {
@@ -25,7 +20,6 @@ class PostgresStore {
     }
   }
 
-  // Scenarios
   async getScenarios() {
     const res = await this.pool.query(
       'SELECT * FROM grid_scenarios ORDER BY created_at DESC LIMIT 100'
@@ -62,10 +56,9 @@ class PostgresStore {
     return res.rows[0];
   }
 
-  // Predictions
   async getPredictions({ limit = 50, riskLevel = null } = {}) {
     let query = `
-      SELECT p.*, 
+      SELECT p.*,
              row_to_json(s.*) as scenario
       FROM predictions p
       LEFT JOIN grid_scenarios s ON p.scenario_id = s.id
@@ -125,7 +118,6 @@ class PostgresStore {
     return res.rows[0];
   }
 
-  // Alerts
   async getAlerts({ status = null, severity = null, limit = 50 } = {}) {
     let query = 'SELECT * FROM alerts WHERE 1=1';
     const params = [];
@@ -174,7 +166,6 @@ class PostgresStore {
     return res.rows[0] || null;
   }
 
-  // AI Chat Messages
   async addChatMessage({ sessionId, role, content, sources = [] }) {
     const query = `
       INSERT INTO chat_messages (session_id, role, content, sources)

@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Alert Engine Service
-// Evaluates grid operational rules against scenarios and predictions to trigger alarms.
-// =============================================================================
-
 function evaluateAlerts(scenario, prediction) {
   const alerts = [];
   const freq = Number(scenario.frequency_hz);
@@ -15,7 +10,6 @@ function evaluateAlerts(scenario, prediction) {
   const penetration = load > 0 ? (totalRen / load) * 100 : 0;
   const riskScore = Number(prediction.risk_score);
 
-  // 1. Frequency threshold checks
   if (freq < 49.85 || freq > 50.15) {
     alerts.push({
       severity: 'CRITICAL',
@@ -30,7 +24,6 @@ function evaluateAlerts(scenario, prediction) {
     });
   }
 
-  // 2. Voltage threshold checks (statutory nominal is typically 0.95 - 1.05 pu)
   if (volt < 0.94 || volt > 1.06) {
     alerts.push({
       severity: 'CRITICAL',
@@ -45,7 +38,6 @@ function evaluateAlerts(scenario, prediction) {
     });
   }
 
-  // 3. Ramp rate checks
   if (ramp > 12.0) {
     alerts.push({
       severity: 'WARNING',
@@ -54,7 +46,6 @@ function evaluateAlerts(scenario, prediction) {
     });
   }
 
-  // 4. Renewable overgeneration / penetration checks
   if (penetration > 95.0) {
     alerts.push({
       severity: 'INFO',
@@ -63,8 +54,13 @@ function evaluateAlerts(scenario, prediction) {
     });
   }
 
-  // 5. Composite Risk Score Alert
-  if (riskScore >= 0.80) {
+  if (prediction.risk_level === 'ML_UNAVAILABLE' || riskScore === null || isNaN(riskScore)) {
+    alerts.push({
+      severity: 'WARNING',
+      message: 'ML Prediction Service unavailable. No automated risk score computed for this operational state.',
+      related_parameter: 'ML Service'
+    });
+  } else if (riskScore >= 0.80) {
     alerts.push({
       severity: 'CRITICAL',
       message: `Predicted Composite Stability Risk (${(riskScore * 100).toFixed(1)}%) exceeds emergency intervention threshold.`,
@@ -75,6 +71,14 @@ function evaluateAlerts(scenario, prediction) {
       severity: 'WARNING',
       message: `Predicted Stability Risk is HIGH (${(riskScore * 100).toFixed(1)}%). Elevated monitoring recommended.`,
       related_parameter: 'Risk Score'
+    });
+  }
+
+  if (prediction.is_out_of_distribution && prediction.out_of_distribution_warnings?.length) {
+    alerts.push({
+      severity: 'WARNING',
+      message: `Out-of-Distribution Input: ${prediction.out_of_distribution_warnings[0]}`,
+      related_parameter: 'Model Extrapolation'
     });
   }
 

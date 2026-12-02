@@ -37,7 +37,7 @@ export function BentoOverview({
   alerts,
   onNavigateToTab
 }: BentoOverviewProps) {
-  // Derive metrics
+
   const penetration = status?.renewablePenetration ?? 58.4;
   const loadDemand = status?.loadDemandMw ?? 1150;
   const totalRen = status?.totalRenewableMw ?? 672;
@@ -46,14 +46,11 @@ export function BentoOverview({
   const frequency = status?.frequencyHz ?? 49.982;
   const riskScore = status?.riskScore ?? 0.22;
 
-  // Rotational Inertia proxy (higher penetration = lower inertia)
   const inertiaIndex = Math.max(12, Math.round(100 - penetration * 0.72));
 
-  // Reactive power reserve capacity calculation (assume 300 MVAr rated headroom)
   const reactiveReservePct = Math.min(100, Math.max(0, Math.round((reactive / 300) * 100)));
   const reactiveGaugeData = [{ name: 'Reserve', value: reactiveReservePct, fill: '#A82020' }];
 
-  // Mini duck curve data (last 8 points from history)
   const duckData = history.length > 0 ? history.slice(-8) : [
     { time: '12:00', netDemandMw: 400, solarMw: 600 },
     { time: '14:00', netDemandMw: 360, solarMw: 680 },
@@ -63,7 +60,6 @@ export function BentoOverview({
     { time: '22:00', netDemandMw: 840, solarMw: 0 },
   ];
 
-  // ROCOF (Rate of Change of Frequency) mock trend proxy based on frequency deviations
   const rocofData = history.length > 0
     ? history.slice(-8).map((h, i, arr) => {
         const prevFreq = i > 0 ? arr[i - 1].frequencyHz : 50.0;
@@ -92,7 +88,7 @@ export function BentoOverview({
       </div>
 
       <BentoGrid className="grid-cols-1 md:grid-cols-3">
-        {/* 1. Duck Curve Snapshot (Span 2 cols) */}
+
         <BentoGridItem
           className="md:col-span-2"
           icon={<Zap className="h-4 w-4" />}
@@ -149,7 +145,6 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 2. Rotational Inertia Index (1 Col) */}
         <BentoGridItem
           icon={<Gauge className="h-4 w-4" />}
           title="Rotational Inertia Index"
@@ -182,7 +177,6 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 3. Active Contingencies (1 Col) */}
         <BentoGridItem
           icon={<AlertTriangle className="h-4 w-4" />}
           title="Active Contingencies"
@@ -220,7 +214,6 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 4. Reactive Power Reserve (1 Col) */}
         <BentoGridItem
           icon={<Activity className="h-4 w-4" />}
           title="Reactive Reserve"
@@ -253,7 +246,6 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 5. ROCOF Trend (Span 2 cols) */}
         <BentoGridItem
           className="md:col-span-2"
           icon={<TrendingUp className="h-4 w-4" />}
@@ -284,11 +276,10 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 6. Model Confidence (1 Col) */}
         <BentoGridItem
           icon={<BrainCircuit className="h-4 w-4" />}
-          title="Inference Confidence"
-          description="Scikit-Learn Random Forest ensemble uncertainty score."
+          title="Ensemble Agreement"
+          description="Random Forest decision tree consensus index (heuristic)."
           onClick={() => onNavigateToTab('Model Information')}
         >
           <div className="mt-3 flex items-baseline justify-between">
@@ -303,7 +294,6 @@ export function BentoOverview({
           </div>
         </BentoGridItem>
 
-        {/* 7. Knowledge Base Coverage (1 Col) */}
         <BentoGridItem
           icon={<BookOpen className="h-4 w-4" />}
           title="RAG Engineering Grounding"

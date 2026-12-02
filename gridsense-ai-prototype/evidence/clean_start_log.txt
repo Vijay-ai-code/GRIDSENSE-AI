@@ -1,0 +1,52 @@
+﻿========================================================
+  GridSense AI - Clean Environment Startup & Test Log   
+  Executed at: 10/21/2026 19:26:05
+  Target Path: gridsense_clean_test
+========================================================
+--> Testing Python ML Service in clean directory:
+Generating synthetic dataset (1,000 samples, seed=42)...
+Dataset split: Train=700, Val=150, Test=150
+
+Evaluation completed. Results saved to: C:\Users\vijay\Downloads\GridSense_AI_Prototype\gridsense_clean_test\ml-service\evaluation_results.json
+
+--- RESULTS SUMMARY ---
+Mean Predictor Baseline MAE:     0.1668 | RMSE: 0.2021 | Acc: 56.7%
+Linear Regression Baseline MAE: 0.0345 | RMSE: 0.0459 | Acc: 91.3%
+Random Forest Prototype MAE:     0.0449 | RMSE: 0.0572 | Acc: 83.3% (F1-macro: 0.7762)
+
+--> Executing test suite runner (py run_tests.py) from clean directory:
+
+--- Running Suite 1: Model Unit & Boundary Tests ---
+  [PASS] Model - Input Feature Vector Shape: (1, 7)
+  [PASS] Model - Output Risk Score Range [0.05 - 0.98]: score=0.304
+  [PASS] Model - Repeatability on identical input: score=0.304, conf=0.914
+  [PASS] Model - Severe Overgeneration Contingency Risk Level: CRITICAL
+
+--- Running Suite 2: API & Gateway Contract Tests ---
+  [PASS] API - GET /api/health returns 200 ONLINE: 200 ONLINE
+  [PASS] API - GET /api/grid/status response structure: 200 freq=49.93
+  [PASS] API - POST /api/predictions with malformed types (HTTP 400): HTTP 400
+  [PASS] API - POST /api/predictions frequency out-of-range (HTTP 400): HTTP 400
+  [PASS] API - FastAPI POST /predict frequency out-of-range (HTTP 422): HTTP 422
+
+--- Running Suite 3: Integration Tests (End-to-End) ---
+  [PASS] Integration - E2E: Client -> Express -> FastAPI -> Persisted Prediction: HTTP 201, risk_score=0.585, status=python_ml_active
+
+--- Running Suite 4: Database & Persistence Tests ---
+  [PASS] Database - Retrieve newly created prediction #5: HTTP 200 ID 5
+  [PASS] Database - Database mode transparency & status reporting: mode=in_memory, isPostgres=False
+
+--- Running Suite 5: Fallback & Resiliency Simulation ---
+  [PASS] Fallback - GET /api/model/info feature transparency contract: HTTP 200, count=7
+
+--- Running Suite 6: RAG Assistant & Grounding Tests ---
+  [PASS] RAG - Technical query retrieves citations separate from prediction path: HTTP 200, sources=3
+  [PASS] RAG - GET /api/assistant/documents lists curated standards corpus: count=4
+
+--- Running Suite 7: UI & Frontend Availability ---
+  [PASS] UI - Frontend server responds on port 3000: HTTP 200
+
+==========================================
+  TOTAL: 16/16 tests PASSED
+==========================================
+

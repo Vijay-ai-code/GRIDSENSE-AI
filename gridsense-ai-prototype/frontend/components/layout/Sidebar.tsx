@@ -12,7 +12,7 @@ import {
   Settings
 } from 'lucide-react';
 
-export type NavTab = 
+export type NavTab =
   | 'Overview'
   | 'Stability Prediction'
   | 'Grid Monitoring'
@@ -43,7 +43,7 @@ export function Sidebar({ activeTab, setActiveTab, openAlertsCount }: SidebarPro
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 min-h-screen">
       <div className="space-y-6">
-        {/* Workspace Brand Label */}
+
         <div className="px-3 pt-2">
           <div className="font-heading text-xs font-semibold tracking-wider text-[var(--text-tertiary)] uppercase">
             Operations Console
@@ -53,7 +53,6 @@ export function Sidebar({ activeTab, setActiveTab, openAlertsCount }: SidebarPro
           </div>
         </div>
 
-        {/* Navigation Menu */}
         <nav className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -92,7 +91,6 @@ export function Sidebar({ activeTab, setActiveTab, openAlertsCount }: SidebarPro
         </nav>
       </div>
 
-      {/* Bottom Technical Spec Box */}
       <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 space-y-1.5 text-left">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[var(--text-tertiary)]">
           <span>Engine Status</span>

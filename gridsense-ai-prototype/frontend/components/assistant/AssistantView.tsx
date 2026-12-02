@@ -78,7 +78,7 @@ export function AssistantView() {
 
   return (
     <div className="space-y-6">
-      {/* Title */}
+
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight text-white">GridSense AI Assistant</h1>
@@ -91,7 +91,6 @@ export function AssistantView() {
         </p>
       </div>
 
-      {/* Architectural Explanation Banner */}
       <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-cyan-200/90 leading-relaxed flex items-start gap-3">
         <Cpu className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
         <div>

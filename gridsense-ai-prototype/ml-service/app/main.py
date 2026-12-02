@@ -1,8 +1,3 @@
-# =============================================================================
-# GridSense AI - Python ML Prediction Service (FastAPI)
-# Exposes prediction inference, engineered feature inspection, and health check.
-# =============================================================================
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -25,19 +20,18 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-# Instantiate preprocessor and model singletons
 preprocessor = GridFeaturePreprocessor()
 model = GridStabilityModel()
 
 class ScenarioPayload(BaseModel):
-    solar: float = Field(default=0.0, ge=0.0, description="Solar generation in MW")
-    wind: float = Field(default=0.0, ge=0.0, description="Wind generation in MW")
-    load: float = Field(default=1000.0, gt=0.0, description="Load demand in MW")
+    solar: float = Field(default=0.0, ge=0.0, le=5000.0, description="Solar generation in MW")
+    wind: float = Field(default=0.0, ge=0.0, le=5000.0, description="Wind generation in MW")
+    load: float = Field(default=1000.0, gt=0.0, le=10000.0, description="Load demand in MW")
     voltage: float = Field(default=1.0, ge=0.5, le=1.5, description="Bus voltage in pu")
     frequency: float = Field(default=50.0, ge=45.0, le=65.0, description="Frequency in Hz")
     ramp: float = Field(default=0.0, ge=0.0, le=100.0, description="Renewable ramp rate %/interval")
-    reactive: Optional[float] = Field(default=100.0, description="Reactive power in MVAr")
-    load_variation: Optional[float] = Field(default=0.0, description="Load variation percentage")
+    reactive: Optional[float] = Field(default=100.0, ge=-1000.0, le=2000.0, description="Reactive power in MVAr")
+    load_variation: Optional[float] = Field(default=0.0, ge=0.0, le=100.0, description="Load variation percentage")
 
 @app.get("/health")
 def health_check():

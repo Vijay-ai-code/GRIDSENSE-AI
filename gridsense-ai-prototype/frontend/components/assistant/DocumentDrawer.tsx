@@ -15,7 +15,7 @@ export function DocumentDrawer({ source, onClose }: DocumentDrawerProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <div className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-[#091524] p-6 shadow-2xl space-y-5">
-        {/* Drawer Header */}
+
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400 border border-cyan-400/20">
@@ -34,13 +34,11 @@ export function DocumentDrawer({ source, onClose }: DocumentDrawerProps) {
           </button>
         </div>
 
-        {/* Relevance Badge */}
         <div className="flex items-center justify-between rounded-xl bg-slate-900/80 p-3 border border-slate-800 text-xs">
           <span className="text-slate-400">Semantic Relevance Score:</span>
           <span className="font-mono font-bold text-cyan-300">{source.relevanceScore}% Match</span>
         </div>
 
-        {/* Full Retrieved Context Text */}
         <div className="space-y-2">
           <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <FileText className="h-3.5 w-3.5 text-cyan-400" />
@@ -51,7 +49,6 @@ export function DocumentDrawer({ source, onClose }: DocumentDrawerProps) {
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end pt-2">
           <button
             onClick={onClose}

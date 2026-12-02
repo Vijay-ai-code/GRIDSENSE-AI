@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - Validation Middleware
-// Validates incoming HTTP payloads against Zod schemas.
-// =============================================================================
-
 function validateBody(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body);

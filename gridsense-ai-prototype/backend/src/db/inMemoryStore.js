@@ -1,9 +1,3 @@
-// =============================================================================
-// GridSense AI - In-Memory Repository Store
-// Provides a zero-dependency, resilient persistence layer for prototype demonstration.
-// Can be swapped seamlessly with PostgreSQL in production.
-// =============================================================================
-
 const defaultScenarios = [
   {
     id: 1,
@@ -193,7 +187,6 @@ class InMemoryStore {
     this.nextChatId = 1;
   }
 
-  // Scenarios
   async getScenarios() {
     return [...this.scenarios].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
@@ -221,7 +214,6 @@ class InMemoryStore {
     return scenario;
   }
 
-  // Predictions
   async getPredictions({ limit = 50, riskLevel = null } = {}) {
     let list = this.predictions.map(pred => {
       const scenario = this.scenarios.find(s => s.id === pred.scenario_id);
@@ -255,9 +247,13 @@ class InMemoryStore {
     const prediction = {
       id: this.nextPredictionId++,
       scenario_id: Number(data.scenario_id),
-      risk_score: Number(data.risk_score),
+      risk_score: data.risk_score !== null && data.risk_score !== undefined ? Number(data.risk_score) : null,
       risk_level: data.risk_level,
-      confidence: Number(data.confidence || 0.88),
+      confidence: data.confidence !== null && data.confidence !== undefined ? Number(data.confidence) : null,
+      ensemble_agreement: data.ensemble_agreement !== null && data.ensemble_agreement !== undefined ? Number(data.ensemble_agreement) : null,
+      agreement_note: data.agreement_note || null,
+      is_out_of_distribution: Boolean(data.is_out_of_distribution),
+      out_of_distribution_warnings: data.out_of_distribution_warnings || [],
       contributing_factors: data.contributing_factors || {},
       mitigation_notes: data.mitigation_notes || '',
       model_version: data.model_version || 'v0.1.0-prototype',
@@ -268,7 +264,6 @@ class InMemoryStore {
     return prediction;
   }
 
-  // Alerts
   async getAlerts({ status = null, severity = null, limit = 50 } = {}) {
     let list = [...this.alerts];
     if (status && status !== 'ALL') {
@@ -306,7 +301,6 @@ class InMemoryStore {
     return alert;
   }
 
-  // AI Chat Messages
   async addChatMessage({ sessionId = 'default', role, content, sources = [] }) {
     const msg = {
       id: this.nextChatId++,

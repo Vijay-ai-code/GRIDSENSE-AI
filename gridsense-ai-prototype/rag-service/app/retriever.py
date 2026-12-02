@@ -1,8 +1,3 @@
-# =============================================================================
-# GridSense AI - Python RAG Document Retriever
-# Indexes power systems knowledge base and calculates semantic relevance.
-# =============================================================================
-
 import os
 import re
 from typing import List, Dict, Any
@@ -29,7 +24,6 @@ class PowerSystemsRetriever:
             doc_title_match = re.search(r"^#\s+(.+)$", content, re.MULTILINE)
             doc_title = doc_title_match.group(1).strip() if doc_title_match else fname
 
-            # Split on markdown section headers
             sections = re.split(r"\n(?=##\s)", content)
             for idx, section in enumerate(sections):
                 header_match = re.search(r"^##\s+(.+)$", section, re.MULTILINE)
@@ -55,10 +49,10 @@ class PowerSystemsRetriever:
         scored = []
         for chunk in self.chunks:
             overlap = len(query_words.intersection(chunk["keywords"]))
-            # Bonus points for title matching
+
             title_overlap = sum(1 for w in query_words if w in chunk["section_title"].lower() or w in chunk["document_title"].lower())
             total_score = (overlap * 2 + title_overlap * 3) / (len(query_words) * 3)
-            
+
             if total_score > 0.08:
                 scored.append({
                     "id": chunk["id"],

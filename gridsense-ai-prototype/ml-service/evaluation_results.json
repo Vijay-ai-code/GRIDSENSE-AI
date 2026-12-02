@@ -1,0 +1,56 @@
+{
+  "evaluation_disclaimer": "SYNTHETIC PIPELINE BENCHMARK: Evaluates machine learning algorithms against synthetic generator formulations. Not real grid validation.",
+  "dataset": {
+    "n_samples": 1000,
+    "train_size": 700,
+    "val_size": 150,
+    "test_size": 150,
+    "seed": 42
+  },
+  "regression_metrics": {
+    "mean_predictor_baseline": {
+      "test_mae": 0.1668,
+      "test_rmse": 0.2021,
+      "category_accuracy": 0.5667
+    },
+    "linear_regression_baseline": {
+      "test_mae": 0.0345,
+      "test_rmse": 0.0459,
+      "category_accuracy": 0.9133
+    },
+    "random_forest_prototype": {
+      "val_mae": 0.0482,
+      "val_rmse": 0.058,
+      "test_mae": 0.0449,
+      "test_rmse": 0.0572,
+      "category_accuracy": 0.8333,
+      "category_macro_f1": 0.7762
+    }
+  },
+  "classification_breakdown": {
+    "LOW": {
+      "precision": 0.9,
+      "recall": 0.6923,
+      "f1_score": 0.7826,
+      "support": 13.0
+    },
+    "MODERATE": {
+      "precision": 0.871,
+      "recall": 0.9529,
+      "f1_score": 0.9101,
+      "support": 85.0
+    },
+    "HIGH": {
+      "precision": 0.5769,
+      "recall": 0.6522,
+      "f1_score": 0.6122,
+      "support": 23.0
+    },
+    "CRITICAL": {
+      "precision": 0.9524,
+      "recall": 0.6897,
+      "f1_score": 0.8,
+      "support": 29.0
+    }
+  }
+}

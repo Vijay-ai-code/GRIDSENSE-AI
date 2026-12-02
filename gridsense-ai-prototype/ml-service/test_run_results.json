@@ -1,0 +1,135 @@
+[
+  {
+    "category": "Model",
+    "test_case": "Input Feature Vector Shape",
+    "expected": "(1, 7)",
+    "actual": "(1, 7)",
+    "status": "PASS"
+  },
+  {
+    "category": "Model",
+    "test_case": "Output Risk Score Range [0.05 - 0.98]",
+    "expected": "Within [0.05, 0.98]",
+    "actual": "score=0.304",
+    "status": "PASS"
+  },
+  {
+    "category": "Model",
+    "test_case": "Repeatability and ensemble_agreement on identical input",
+    "expected": "score=0.304, ensemble_agreement=0.914",
+    "actual": "score=0.304, ensemble_agreement=0.914",
+    "status": "PASS"
+  },
+  {
+    "category": "Model",
+    "test_case": "Severe Overgeneration Contingency Risk Level",
+    "expected": "CRITICAL",
+    "actual": "CRITICAL",
+    "status": "PASS"
+  },
+  {
+    "category": "Model",
+    "test_case": "Out-of-distribution detection for ramp stress > 0.8",
+    "expected": "is_out_of_distribution == True",
+    "actual": "is_ood=True, ramp_stress=1.0",
+    "status": "PASS"
+  },
+  {
+    "category": "API",
+    "test_case": "GET /api/health returns 200 ONLINE",
+    "expected": "200 ONLINE",
+    "actual": "200 ONLINE",
+    "status": "PASS"
+  },
+  {
+    "category": "API",
+    "test_case": "GET /api/grid/status response structure",
+    "expected": "200 with frequencyHz & voltagePu",
+    "actual": "200 freq=49.93",
+    "status": "PASS"
+  },
+  {
+    "category": "API",
+    "test_case": "POST /api/predictions with malformed types (HTTP 400)",
+    "expected": "400 Bad Request",
+    "actual": "HTTP 400",
+    "status": "PASS"
+  },
+  {
+    "category": "API",
+    "test_case": "POST /api/predictions frequency out-of-range names frequency (HTTP 400)",
+    "expected": "400 with frequency named in error",
+    "actual": "HTTP 400, body={\"error\": \"Validation Error\", \"message\": \"The provided electrical or operational parameters failed validation.\", \"details\": {\"frequency_hz\": [\"Frequency must be <= 65.0 Hz\"]}}",
+    "status": "PASS"
+  },
+  {
+    "category": "API",
+    "test_case": "FastAPI POST /predict frequency out-of-range names frequency (HTTP 422)",
+    "expected": "422 with frequency named in error",
+    "actual": "HTTP 422, body={\"detail\": [{\"type\": \"less_than_equal\", \"loc\": [\"body\", \"frequency\"], \"msg\": \"Input should be less than or equal to 65\", \"input\": 99.0, \"ctx\": {\"le\": 65.0}}]}",
+    "status": "PASS"
+  },
+  {
+    "category": "Integration",
+    "test_case": "E2E: Client -> Express -> FastAPI -> Persisted Prediction",
+    "expected": "201 Created with risk_score and model_status=active_ml",
+    "actual": "HTTP 201, risk_score=0.585, status=active_ml, ensemble_agreement=0.924",
+    "status": "PASS"
+  },
+  {
+    "category": "Database",
+    "test_case": "Retrieve newly created prediction #5",
+    "expected": "200 OK with ID 5",
+    "actual": "HTTP 200 ID 5",
+    "status": "PASS"
+  },
+  {
+    "category": "Database",
+    "test_case": "Database mode assertion",
+    "expected": "in_memory or postgresql",
+    "actual": "mode=in_memory, isPostgres=False",
+    "status": "PASS"
+  },
+  {
+    "category": "Database",
+    "test_case": "Persistence test: save -> restart backend -> retrieve",
+    "expected": "Restart successful and mode-consistent retrieval (in_memory->404 reset, postgresql->200 persisted)",
+    "actual": "Storage reset/restarted=True, retrieved HTTP 404 (reset as expected for in_memory mode)",
+    "status": "PASS"
+  },
+  {
+    "category": "Fallback",
+    "test_case": "Real Fallback: Stop FastAPI -> POST scenario -> Assert ML_UNAVAILABLE & nulls -> Restart",
+    "expected": "201 with risk_level=ML_UNAVAILABLE, risk_score=None, ensemble_agreement=None, restarted=True",
+    "actual": "HTTP 201, risk_level=ML_UNAVAILABLE, risk_score=None, ensemble_agreement=None, FastAPI restarted=True",
+    "status": "PASS"
+  },
+  {
+    "category": "Fallback",
+    "test_case": "GET /api/model/info feature transparency contract",
+    "expected": "200 OK with 7 inputFeatures",
+    "actual": "HTTP 200, count=7",
+    "status": "PASS"
+  },
+  {
+    "category": "RAG",
+    "test_case": "Technical query retrieves citations separate from prediction path",
+    "expected": "200 with citations mentioning inertia",
+    "actual": "HTTP 200, sources=3",
+    "status": "PASS"
+  },
+  {
+    "category": "RAG",
+    "test_case": "GET /api/assistant/documents lists curated standards corpus",
+    "expected": ">= 4 standards",
+    "actual": "count=4",
+    "status": "PASS"
+  },
+  {
+    "category": "UI",
+    "test_case": "Frontend server responds on port 3000",
+    "expected": "200 OK HTML payload",
+    "actual": "HTTP 200",
+    "status": "PASS"
+  }
+]

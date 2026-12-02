@@ -29,6 +29,16 @@ import {
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<NavTab>('Overview');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam) {
+        setActiveTab(tabParam as NavTab);
+      }
+    }
+  }, []);
   const [status, setStatus] = useState<GridStatusSnapshot | null>(null);
   const [history, setHistory] = useState<GridTimeSeriesPoint[]>([]);
   const [predictions, setPredictions] = useState<PredictionResult[]>([]);
@@ -36,7 +46,6 @@ export default function Home() {
   const [health, setHealth] = useState<SystemHealthData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Load all initial grid state from Express API
   const refreshAllData = useCallback(async () => {
     try {
       const [st, hist, preds, alts, hlth] = await Promise.allSettled([
@@ -61,7 +70,7 @@ export default function Home() {
 
   useEffect(() => {
     refreshAllData();
-    // Poll telemetry snapshot periodically (every 15s)
+
     const interval = setInterval(() => {
       getGridStatus().then(setStatus).catch(() => {});
       getAlerts().then(setAlerts).catch(() => {});
@@ -69,17 +78,15 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [refreshAllData]);
 
-  // Handler for newly submitted prediction
   const handlePredictionComplete = (newPred: PredictionResult, newAlerts: AlertItem[]) => {
     setPredictions((prev) => [newPred, ...prev]);
     if (newAlerts && newAlerts.length > 0) {
       setAlerts((prev) => [...newAlerts, ...prev]);
     }
-    // Update live status snapshot with latest prediction
+
     getGridStatus().then(setStatus).catch(() => {});
   };
 
-  // Handler for updated alert (e.g. acknowledged or resolved)
   const handleAlertUpdated = (updatedAlert: AlertItem) => {
     setAlerts((prev) =>
       prev.map((a) => (a.id === updatedAlert.id ? updatedAlert : a))
@@ -90,14 +97,13 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex bg-[var(--bg-base)] text-[var(--text-primary)] font-body selection:bg-[var(--accent)] selection:text-white">
-      {/* Desktop Sidebar Navigation */}
+
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         openAlertsCount={openAlertsCount}
       />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Header
           health={health}
@@ -105,7 +111,6 @@ export default function Home() {
           onOpenAlerts={() => setActiveTab('Alerts')}
         />
 
-        {/* Mobile / Tablet Horizontal Navigation Scroll */}
         <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border-subtle)] bg-[var(--bg-base)] px-4 py-2">
           {(
             [
@@ -133,7 +138,6 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Main Body */}
         <main className="flex-1 p-5 md:p-8 max-w-[1600px] w-full mx-auto">
           {activeTab === 'Overview' && (
             <OverviewView
@@ -153,7 +157,7 @@ export default function Home() {
           )}
 
           {activeTab === 'Prediction History' && (
-            <HistoryView predictions={predictions} />
+            <HistoryView predictions={predictions} health={health} />
           )}
 
           {activeTab === 'Alerts' && (

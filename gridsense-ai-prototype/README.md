@@ -115,7 +115,7 @@ npm run dev
 # Running on http://localhost:4000
 ```
 
-### Step 2: Start the Python ML Service (Optional but Recommended)
+### Step 2: Start the Python ML Service
 ```bash
 cd ml-service
 py -m pip install -r requirements.txt
@@ -123,12 +123,59 @@ py -m uvicorn app.main:app --port 8000 --host 127.0.0.1
 # Running on http://127.0.0.1:8000
 ```
 
-### Step 3: Start the Next.js Frontend
+### Step 3: Start the Python RAG Assistant Service
+```bash
+cd rag-service
+py -m pip install -r requirements.txt
+py -m uvicorn app.main:app --port 8001 --host 127.0.0.1
+# Running on http://127.0.0.1:8001
+```
+
+### Step 4: Start the Next.js Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 # Open http://localhost:3000 in your browser
+```
+
+### Step 5: Run Verification & Model Evaluation
+```bash
+# Full test suite execution across all services (Powershell 5.1+)
+.\verify-all.ps1
+
+# Reproducible ML model evaluation on untouched synthetic test set
+cd ml-service
+py evaluate_model.py
+
+# Automated unit and contract test suite
+py run_tests.py
+```
+
+---
+
+## 6. Prediction Workflow Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Operator as Grid Operator (UI)
+    participant Front as Next.js Frontend (:3000)
+    participant Back as Express Gateway (:4000)
+    participant ML as FastAPI ML Service (:8000)
+    participant Store as Repository Store (In-Memory / PG)
+
+    Operator->>Front: Input generation & telemetry parameters
+    Front->>Back: POST /api/predictions (JSON Scenario)
+    Note over Back: Validate payload with Zod schema (physical bounds)
+    Back->>Store: Persist scenario
+    Back->>ML: POST /predict (HTTP JSON)
+    Note over ML: Preprocess 7 engineered features & run RF Ensemble
+    ML-->>Back: Risk Score [0.04-0.98], Risk Level, Dynamic Confidence
+    Note over Back: Evaluate Alert Rule Engine thresholds
+    Back->>Store: Persist prediction & dispatched alarms
+    Back-->>Front: HTTP 201 Created (Prediction & Alerts)
+    Front-->>Operator: Display Risk Badge, Contributing Factors & Advisories
 ```
 
 ---
@@ -177,9 +224,19 @@ Follow this exact sequence to demonstrate the platform to project reviewers or r
 
 ---
 
-## 7. PostgreSQL Setup (Optional Production Mode)
+## 7. Persistence Architecture & PostgreSQL Status
 
-If you wish to run with a live PostgreSQL database:
+### Testing & Verification Status: PostgreSQL NOT Tested (Zero-Dependency In-Memory Verified)
+> **Academic Transparency Notice**: PostgreSQL persistence was **NOT tested against a live database instance** in this environment because neither Docker nor native PostgreSQL (`psql` CLI) is installed on the host operating system. 
+> 
+> Instead, GridSense AI's **In-Memory Repository Pattern was rigorously tested and verified**:
+> - The application boots with zero external database dependencies.
+> - The UI and API explicitly report persistence mode: `mode: in_memory, isPostgres: false`.
+> - The History table prominently displays the badge `IN-MEMORY (LOST ON RESTART)`.
+> - In-memory volatility was experimentally confirmed: custom scenarios created during a session were verified cleared upon backend reboot (see `evidence/persistence_after_restart.json`).
+
+### Enabling PostgreSQL in Production / Staging
+If PostgreSQL is installed in your target deployment environment:
 1. Ensure PostgreSQL is running on port 5432.
 2. Create database: `CREATE DATABASE gridsense_db;`
 3. Execute schema: `psql -U postgres -d gridsense_db -f db/schema.sql`
@@ -193,8 +250,46 @@ If you wish to run with a live PostgreSQL database:
 
 ---
 
-## 8. Academic Integrity & Scientific Disclaimer
+## 8. Automated Testing & Verification
+
+GridSense AI includes an automated multi-suite test runner covering model physics, boundary checks, API contracts, integration, database modes, and RAG retrieval.
+
+### Running the Automated Test Suite
+From the repository root or the `ml-service` directory:
+```bash
+cd ml-service
+py run_tests.py
+```
+This runs 16 automated tests across 7 distinct suites:
+1. **Model Physics & Boundaries**: Input vector shape `(1, 7)`, output clipping range `[0.05, 0.98]`, determinism/repeatability, and contingency categorization.
+2. **API & Gateway Contracts**: Health endpoints, telemetry structure, bad payload types (HTTP 400), and frequency bounds enforcement (HTTP 400 at Express, HTTP 422 at FastAPI).
+3. **End-to-End Integration**: Client scenario -> Express Gateway -> FastAPI Inference -> Persisted Prediction.
+4. **Database Mode Transparency**: Status reporting of `in_memory` vs `postgresql`.
+5. **Fallback & Resiliency Simulation**: Verification that stopping FastAPI returns `ML_UNAVAILABLE` with `risk_score: null`.
+6. **Domain RAG Assistant**: Grounded semantic retrieval and citations separate from prediction path.
+7. **Frontend Availability**: HTTP 200 response on port 3000.
+
+For full test logs and verified metrics, see [TESTING.md](file:///c:/Users/vijay/Downloads/GridSense_AI_Prototype/gridsense-ai-prototype/TESTING.md).
+
+---
+
+## 9. Troubleshooting & Common Issues
+
+| Symptom / Error | Likely Cause | Solution |
+| :--- | :--- | :--- |
+| **"ML Prediction Service Unavailable" in UI** | Python FastAPI ML service on port 8000 is not running. | Run `cd ml-service && py -m uvicorn app.main:app --port 8000 --host 127.0.0.1`. Note: the system is resilient and gracefully returns `ML_UNAVAILABLE` with `risk_score: null` without crashing. |
+| **`IN-MEMORY (LOST ON RESTART)` badge in History** | Backend is operating in default zero-dependency in-memory repository mode without PostgreSQL. | This is expected out-of-the-box behavior. New predictions are preserved during the session and cleared upon backend server reboot. To enable persistent storage, configure PostgreSQL as documented in Section 7. |
+| **"Out-of-Distribution Input Detected" warning banner** | Telemetry inputs exceed the synthetic calibration boundaries (e.g., penetration > 1.20, ramp stress > 0.80, Δf > 0.20 Hz). | The model flags extrapolated inputs where tree variance is elevated. Normal operation inside calibration bounds removes this warning. |
+| **Port 3000 / 4000 / 8000 already in use** | A previous instance is still running in the background. | On Windows PowerShell: `Get-Process -Id (Get-NetTCPConnection -LocalPort <PORT>).OwningProcess \| Stop-Process -Force`. |
+| **`python` not found when starting services** | Python launcher is registered as `py` instead of `python` on Windows. | Use `py -m uvicorn ...` instead of `python -m uvicorn ...`. |
+| **Next.js compilation or hydration warning** | Stale `.next` cache. | Delete `.next` folder via `Remove-Item -Recurse -Force frontend/.next` and restart `npm run dev`. |
+
+---
+
+## 10. Academic Integrity & Scientific Disclaimer
 
 This application is an educational prototype and proof-of-concept developed for academic demonstration. The numerical predictions and stability thresholds are modeled using synthetic distributions derived from IEEE transmission topologies. They are not calibrated for real-world transmission system control rooms. All mock/demo data is explicitly designated as such in the source code and user interface.
+
+For detailed scientific model comparisons (including why linear regression outperformed Random Forest on the synthetic target), consult [LIMITATIONS.md](file:///c:/Users/vijay/Downloads/GridSense_AI_Prototype/gridsense-ai-prototype/LIMITATIONS.md).
 #   G R I D S E N S E - A I -  
  

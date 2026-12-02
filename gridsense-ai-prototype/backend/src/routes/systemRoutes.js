@@ -1,8 +1,3 @@
-// =============================================================================
-// GridSense AI - System Diagnostics & Health Routes
-// Provides status checks for all services and prototype controls.
-// =============================================================================
-
 const express = require('express');
 const { getDb, getDbStatus } = require('../db');
 
@@ -13,8 +8,7 @@ const RAG_SERVICE_URL = process.env.RAG_SERVICE_URL || 'http://127.0.0.1:8001';
 
 router.get('/health', async (req, res) => {
   const dbStatus = getDbStatus();
-  
-  // Ping Python ML service
+
   let mlHealthy = false;
   try {
     const ctrl = new AbortController();
@@ -26,7 +20,6 @@ router.get('/health', async (req, res) => {
     mlHealthy = false;
   }
 
-  // Ping RAG service
   let ragHealthy = false;
   try {
     const ctrl = new AbortController();
@@ -66,7 +59,21 @@ router.get('/health', async (req, res) => {
   });
 });
 
-// POST /api/system/seed - Reset demo state to default seed data
+router.get('/scenarios', (req, res) => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const scenariosPath = path.resolve(__dirname, '../../../scenarios.json');
+    if (fs.existsSync(scenariosPath)) {
+      const data = JSON.parse(fs.readFileSync(scenariosPath, 'utf8'));
+      return res.json({ success: true, data: data.scenarios || [] });
+    }
+    res.json({ success: true, data: [] });
+  } catch (err) {
+    res.status(500).json({ error: 'ScenariosError', message: err.message });
+  }
+});
+
 router.post('/seed', async (req, res, next) => {
   try {
     const db = getDb();

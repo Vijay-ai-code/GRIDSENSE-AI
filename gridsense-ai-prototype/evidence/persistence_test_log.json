@@ -1,0 +1,8 @@
+﻿{
+    "created_id":  12,
+    "timestamp":  "2026-10-21T19:22:20.9161835+05:30",
+    "scenario_name":  "Persistence Probe Scenario 20261021-192220",
+    "isPostgres":  false,
+    "count_before":  12,
+    "mode":  "in_memory"
+}

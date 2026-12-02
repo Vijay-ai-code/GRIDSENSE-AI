@@ -68,24 +68,20 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Title */}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-white">Grid Security & Operational Alerts</h1>
-            <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-xs font-mono text-amber-300 border border-amber-500/20">
-              DISPATCH NOTIFIER
-            </span>
           </div>
           <p className="mt-1 text-sm text-slate-400">
-            Real-time threshold violation alarms, frequency excursions, and voltage regulation notifications.
+            Threshold-based alerts from the rule engine, evaluated on submitted scenario inputs.
           </p>
         </div>
       </div>
 
-      {/* Filter Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1929] p-4">
-        {/* Severity Filter */}
+
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 font-medium mr-1 flex items-center gap-1">
             <Filter className="h-3.5 w-3.5" /> Severity:
@@ -105,7 +101,6 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
           ))}
         </div>
 
-        {/* Status Filter */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 font-medium mr-1">Status:</span>
           {['ALL', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'].map((stat) => (
@@ -124,7 +119,6 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
         </div>
       </div>
 
-      {/* Alerts Cards List */}
       <div className="space-y-3">
         {filteredAlerts.map((alert) => (
           <div
@@ -139,7 +133,7 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
           >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="space-y-2">
-                {/* Badges Row */}
+
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className={`rounded-full px-2.5 py-0.5 font-bold border ${getSeverityBadge(alert.severity)}`}>
                     {alert.severity}
@@ -156,7 +150,6 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
                   </span>
                 </div>
 
-                {/* Message */}
                 <p className="text-sm font-medium text-slate-200 leading-relaxed max-w-3xl">
                   {alert.message}
                 </p>
@@ -168,7 +161,6 @@ export function AlertsView({ alerts, onAlertUpdated }: AlertsViewProps) {
                 )}
               </div>
 
-              {/* Operator Action Buttons */}
               <div className="flex sm:flex-col gap-2 shrink-0">
                 {alert.status === 'OPEN' && (
                   <button

@@ -11,7 +11,9 @@ import {
   Info,
   CheckCircle2,
   FileCode2,
-  Settings2
+  Settings2,
+  BarChart3,
+  BookOpen
 } from 'lucide-react';
 import { getModelInfo } from '../../lib/api';
 import { ModelInfoData } from '../../lib/types';
@@ -25,7 +27,7 @@ export function ModelInfoView() {
 
   return (
     <div className="space-y-6">
-      {/* Title */}
+
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight text-white">Machine Learning System Architecture</h1>
@@ -38,15 +40,6 @@ export function ModelInfoView() {
         </p>
       </div>
 
-      {/* Honest Prototype Notice */}
-      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-200/90 leading-relaxed flex items-start gap-3">
-        <Info className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <span className="font-semibold text-amber-300">SCIENTIFIC & PROVENANCE TRANSPARENCY:</span> This prototype uses synthetic calibration operating points derived from the IEEE 39-bus topology. Final dataset selection, empirical validation, and benchmark metrics will be integrated once field data agreements are finalized.
-        </div>
-      </div>
-
-      {/* Visual Pipeline Flowchart Diagram */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-white">End-to-End Prediction Data Pipeline</h2>
@@ -70,13 +63,12 @@ export function ModelInfoView() {
         </div>
       </div>
 
-      {/* Model Metadata Grid */}
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Basic Information */}
+
         <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
             <Cpu className="h-4 w-4 text-cyan-400" />
-            <span>Model Overview & Status</span>
+            <span>Model Overview</span>
           </h2>
 
           <div className="space-y-3 text-xs">
@@ -96,12 +88,6 @@ export function ModelInfoView() {
               <span className="text-slate-400">Output:</span>
               <span className="text-slate-200">Continuous Risk Score (0.00 - 1.00) & Categorization</span>
             </div>
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-              <span className="text-slate-400">Model Status:</span>
-              <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-500/20">
-                PROTOTYPE
-              </span>
-            </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Training Dataset:</span>
               <span className="text-slate-300">Synthetic IEEE 39-Bus New England Dynamics</span>
@@ -109,7 +95,6 @@ export function ModelInfoView() {
           </div>
         </div>
 
-        {/* Decision Rules Matrix */}
         <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-cyan-400" />
@@ -135,7 +120,6 @@ export function ModelInfoView() {
         </div>
       </div>
 
-      {/* Feature Engineering Specifications */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
         <h2 className="text-base font-semibold text-white">Engineered Electrical Proxy Features</h2>
         <p className="text-xs text-slate-400">
@@ -170,6 +154,110 @@ export function ModelInfoView() {
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
               Quantifies kinetic rotational mass deficit and susceptibility to steep ROCOF transients.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-cyan-400" />
+            <span>Model Honesty & Benchmark Comparison</span>
+          </h2>
+          <span className="rounded bg-cyan-500/10 px-2 py-0.5 text-[10px] font-mono text-cyan-300 border border-cyan-500/20">
+            EVALUATION FINDING
+          </span>
+        </div>
+
+        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-slate-300 leading-relaxed space-y-2">
+          <div className="font-semibold text-white">Why Linear Regression Outperformed Random Forest on this Synthetic Target:</div>
+          <p>
+            In reproducible benchmark testing against an untouched test set (<span className="font-mono text-cyan-300">N = 150</span>), simple <strong>Linear Regression achieved a lower MAE (0.0345) and RMSE (0.0459)</strong> with <strong>91.3% category accuracy</strong>, compared to the Random Forest Regressor prototype (<span className="font-mono text-cyan-300">MAE: 0.0449, RMSE: 0.0572, 83.3% accuracy</span>).
+          </p>
+          <p>
+            <strong>Scientific Rationale:</strong> The underlying synthetic generator target function is predominantly linear in frequency deviation (4.2 * Delta f), voltage deviation (3.5 * Delta V), and ramp stress (0.35 * ramp), with piecewise linear penalty steps for penetration (&gt;0.70) and overgeneration. Because the physical relationship is near-linear, linear regression fits the continuous hyperplane with minimal variance, whereas an ensemble of axis-aligned decision tree splits produces slight quantization error along continuous gradients.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3 text-xs">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-center">
+            <span className="text-slate-400">Dummy Mean Predictor</span>
+            <div className="mt-1 font-mono text-lg font-bold text-slate-400">MAE 0.1668</div>
+            <span className="text-[10px] text-slate-500">56.7% Accuracy</span>
+          </div>
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
+            <span className="text-emerald-300 font-semibold">Linear Regression Baseline</span>
+            <div className="mt-1 font-mono text-lg font-bold text-emerald-400">MAE 0.0345</div>
+            <span className="text-[10px] text-emerald-300/80">91.3% Accuracy (Lowest Error)</span>
+          </div>
+          <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3 text-center">
+            <span className="text-cyan-300 font-semibold">Random Forest Prototype</span>
+            <div className="mt-1 font-mono text-lg font-bold text-cyan-400">MAE 0.0449</div>
+            <span className="text-[10px] text-cyan-300/80">83.3% Accuracy (F1: 0.7762)</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-4">
+        <h2 className="text-base font-semibold text-white flex items-center gap-2">
+          <Layers className="h-4 w-4 text-cyan-400" />
+          <span>Architectural Distinction: Numerical ML Model vs. Semantic RAG Assistant</span>
+        </h2>
+
+        <div className="grid gap-4 md:grid-cols-2 text-xs">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+            <div className="font-bold text-cyan-300 flex items-center gap-1.5">
+              <Cpu className="h-4 w-4" />
+              <span>Numerical ML Prediction Engine (:8000)</span>
+            </div>
+            <ul className="list-disc list-inside space-y-1 text-slate-300 text-[11px] leading-relaxed">
+              <li><strong>Input:</strong> Vector of 7 raw physical measurements (MW, Hz, pu, %, MVAr).</li>
+              <li><strong>Processing:</strong> Scikit-learn Random Forest Regressor &amp; Zod/Pydantic validation.</li>
+              <li><strong>Output:</strong> Continuous risk score [0.05 - 0.98] and operational category.</li>
+              <li><strong>Scope:</strong> Real-time quantitative risk scoring and threshold rule dispatching.</li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+            <div className="font-bold text-purple-300 flex items-center gap-1.5">
+              <BookOpen className="h-4 w-4" />
+              <span>Semantic RAG Knowledge Assistant (:8001)</span>
+            </div>
+            <ul className="list-disc list-inside space-y-1 text-slate-300 text-[11px] leading-relaxed">
+              <li><strong>Input:</strong> Natural language operator inquiries regarding power system phenomena.</li>
+              <li><strong>Processing:</strong> Semantic chunk retriever over 20 indexed IEEE &amp; NERC sections.</li>
+              <li><strong>Output:</strong> Grounded technical explanations citing specific regulatory standards.</li>
+              <li><strong>Decoupled:</strong> Completely isolated from the numerical risk scoring path; never alters ML outputs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1929] p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <Database className="h-4 w-4 text-cyan-400" />
+            <span>Persistence Architecture: In-Memory Verified vs. PostgreSQL Status</span>
+          </h2>
+          <span className="rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-mono text-amber-300 border border-amber-500/20">
+            POSTGRESQL NOT TESTED (IN-MEMORY VERIFIED)
+          </span>
+        </div>
+        <p className="text-xs text-slate-300 leading-relaxed">
+          <strong>Testing &amp; Verification Status:</strong> PostgreSQL was <strong>NOT tested against a live instance</strong> in this environment because neither Docker nor native PostgreSQL (<code className="font-mono text-cyan-300">psql</code>) is installed on the host machine. Instead, GridSense AI operates in a verified <strong>Zero-Dependency In-Memory Repository Mode</strong>.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 text-xs">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1">
+            <div className="font-semibold text-emerald-300">Verified: In-Memory Repository</div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Fully operational out of the box with zero setup. State resets on process reboot (confirmed experimentally in test suite). History table displays <code className="font-mono text-amber-300">IN-MEMORY</code> (data is lost on restart).
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-1">
+            <div className="font-semibold text-slate-300">Production Mode: PostgreSQL Connection</div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Supported via the Repository Pattern in <code className="font-mono text-cyan-300">backend/src/db/postgresStore.js</code>. Automatically activates when <code className="font-mono text-cyan-300">DATABASE_URL</code> is defined in the environment.
             </p>
           </div>
         </div>

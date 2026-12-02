@@ -45,7 +45,7 @@ export function BentoGridItem({
         onClick ? "cursor-pointer" : ""
       } ${className || ""}`}
     >
-      {/* Top accent subtle line that appears on hover */}
+
       <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       {header && <div className="mb-3 w-full">{header}</div>}
